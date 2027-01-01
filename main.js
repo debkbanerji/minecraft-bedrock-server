@@ -362,7 +362,7 @@ downloadServerIfNotExists(platform)
                             .split(
                                 "Data saved. Files are now ready to be copied."
                             );
-                        backupFileListString = dataSplit[
+                        const backupFileListString = dataSplit[
                             dataSplit.length - 1
                         ].replace(/(\n|\r|\\n|\\r)/g, "");
                         await createBackup(
@@ -387,28 +387,32 @@ downloadServerIfNotExists(platform)
                     }
                 }
 
-                // Microsoft made an annoying change and now listening for the data is super inconsistent. To deal with this we need to reassemble the data into a buffer.
-                let lineBuffer = "";
-                bs.stdout.on("data", async function(data) {
-                   lineBuffer += data.toString();
-
-                   const shouldIngest2Lines =   /^.*] (Data saved\. Files are now ready to be copied\.)/i.test(
-                         lineBuffer
-                     ); // Microsoft made another annoying change and split this info into 2 lines - to deal with this, wait for 2 lines if we hit the 'Data saved...' message and reassemble
-                   let lines = lineBuffer.split("\n");
-
-                   if (!shouldIngest2Lines) {
-                     if (lines.length > 1) {
-                         await handleServerOutputData(lines[0]); // standard case
-                         lineBuffer = lines[1];
-                     }
-                  } else {
-                      if (lines.length > 2) {
-                          await handleServerOutputData(lines[0] + lines[1]);
-                          lineBuffer = lines[2];
-                      }
-                  }
-               });
+                // Bedrock sends the save confirmation and file list on separate lines.
+                async function readOutput(server) {
+                    const lines = readline.createInterface({ input: server.stdout, crlfDelay: Infinity });
+                    let pending = "";
+                    for await (let line of lines) {
+                        if (/\] Data saved\. Files are now ready to be copied\.\s*$/.test(line)) {
+                            pending = line.trimEnd();
+                            continue;
+                        }
+                        if (pending && /:\d+\s*$/.test(line) && !line.startsWith("[")) {
+                            line = pending + line.trimEnd();
+                            pending = "";
+                        }
+                        try {
+                            await handleServerOutputData(line);
+                        } catch (error) {
+                            console.error("Failed to process Bedrock output", error);
+                            if (isCurrentlyBackingUp) {
+                                isCurrentlyBackingUp = false;
+                                hasSentStopCommand = false;
+                                server.stdin.write("save resume\r\n");
+                            }
+                        }
+                    }
+                }
+                readOutput(bs).catch(error => console.error("Bedrock output failed", error));
             };
 
             if (platform === "linux" || platform === 'win32') {

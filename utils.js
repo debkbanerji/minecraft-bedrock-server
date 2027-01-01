@@ -9,8 +9,8 @@ const UNZIPPED_SERVERS_CONTAINER = './servers'
 const UNZIPPED_SERVER_FOLDER_PATH = `${UNZIPPED_SERVERS_CONTAINER}/${UNZIPPED_SERVER_FOLDER_NAME}`;
 const ZIPPED_SERVER_PATH = `${UNZIPPED_SERVER_FOLDER_PATH}.zip`;
 const SERVER_EXECUTABLE_PATH = `${UNZIPPED_SERVER_FOLDER_PATH}/bedrock_server`;
-const WINDOWS_SERVER_LINK = `https://minecraft.azureedge.net/bin-win/${UNZIPPED_SERVER_FOLDER_NAME}.zip`;
-const LINUX_SERVER_LINK = `https://minecraft.azureedge.net/bin-linux/${UNZIPPED_SERVER_FOLDER_NAME}.zip`;
+const WINDOWS_SERVER_LINK = `https://www.minecraft.net/bedrockdedicatedserver/bin-win/${UNZIPPED_SERVER_FOLDER_NAME}.zip`;
+const LINUX_SERVER_LINK = `https://www.minecraft.net/bedrockdedicatedserver/bin-linux/${UNZIPPED_SERVER_FOLDER_NAME}.zip`;
 const BACKUP_FOLDER_NAME = 'backups'
 const BACKUP_FOLDER_PATH = `./${BACKUP_FOLDER_NAME}`;
 const SERVER_WORLDS_FOLDER_NAME = 'worlds';
@@ -24,9 +24,8 @@ const SERVER_PROPERTIES_FIELDS = [
   'allow-cheats',
   'max-players',
   'online-mode',
-  'white-list',
+  'allow-list',
   'server-port',
-  'server-portv6',
   'view-distance',
   'tick-distance',
   'player-idle-timeout',
@@ -36,11 +35,6 @@ const SERVER_PROPERTIES_FIELDS = [
   'texturepack-required',
   'content-log-file-enabled',
   'compression-threshold',
-  'server-authoritative-movement',
-  'player-movement-score-threshold',
-  'player-movement-distance-threshold',
-  'player-movement-duration-threshold-in-ms',
-  'correct-player-movement',
   'level-seed'
 ];
 const SEC_IN_MIN = 60;

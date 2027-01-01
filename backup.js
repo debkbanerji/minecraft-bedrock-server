@@ -141,8 +141,7 @@ async function createUnscheduledBackup(backupStartTime) {
 async function restoreLatestLocalBackup() {
   console.log('\nRestoring latest local backup...');
   fs.ensureDirSync(BACKUP_FOLDER_PATH);
-  const backupFiles = await fs.readdir(BACKUP_FOLDER_PATH);
-  const allArchives = await fs.readdir(BACKUP_FOLDER_PATH);
+  const allArchives = (await fs.readdir(BACKUP_FOLDER_PATH)).filter(name => /^[0-9]+_.*\.zip$/.test(name));
   allArchives.sort((name1, name2) => {
     const ts1Match = name1.match(/\d*/);
     const ts2Match = name2.match(/\d*/);
